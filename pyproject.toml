@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcap-beacon-hunter"
+version = "0.1.0"
+description = "Binary PCAP parser and network anomaly detector for port scans, ARP spoofing, and periodic C2 beaconing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Nika Chigladze"}]
+
+[project.scripts]
+pcap-hunter = "pcap_hunter.cli:main"
