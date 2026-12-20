@@ -1,6 +1,38 @@
 # pcap-beacon-hunter
 
+[![CI](https://github.com/SonataOfSin/pcap-beacon-hunter/actions/workflows/ci.yml/badge.svg)](https://github.com/SonataOfSin/pcap-beacon-hunter/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B%20stdlib-393332?style=flat-square&logo=python)
+![License: MIT](https://img.shields.io/badge/License-MIT-454145?style=flat-square)
+
 Offline binary `.pcap` reader and traffic anomaly detector written in Python using only the standard library. I built this to understand wire-level packet headers without relying on `scapy` or `libpcap` bindings, and to test statistical heuristics for low-and-slow command-and-control (C2) callbacks.
+
+```mermaid
+flowchart LR
+  P["Binary .pcap (usec / nsec)"] --> D["Ethernet II / 802.1Q Decoder"]
+  D --> A["ARP MAC-to-IP Table"]
+  D --> T["IPv4 TCP / UDP Flows"]
+  A --> R1["ARP Spoofing Alert"]
+  T --> R2["Sliding-Window SYN & Xmas Scan"]
+  T --> R3["Inter-Arrival CV Beacon Detector"]
+```
+
+## Sample output (`python -m pcap_hunter --demo`)
+
+```text
+Capture: synthetic-lab.pcap (demo)
+Packets: 46 (2835 bytes) over 241.20s
+Protocols: ARP=4, TCP=36, UDP=6
+
+Alerts (4):
+  [1] [HIGH] port_scan: 10.0.10.77 -> 10.0.10.50
+      TCP SYN sweep hit 12 distinct ports within 10.0s
+  [2] [HIGH] stealth_tcp_flags: 10.0.10.77 -> 10.0.10.50
+      Observed 3 TCP_XMAS probe(s) across 3 port(s)
+  [3] [HIGH] arp_spoofing: de:ad:be:ef:00:99 -> 10.0.10.1
+      IPv4 10.0.10.1 claimed by 2 distinct MAC addresses
+  [4] [HIGH] c2_beaconing: 10.0.10.25 -> 198.51.100.44:8443
+      Periodic callback every 29.80s (jitter CV=0.037, 9 callbacks via TCP-DATA)
+```
 
 ## Quick start
 
